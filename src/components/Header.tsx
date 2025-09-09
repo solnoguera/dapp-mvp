@@ -9,7 +9,7 @@ import useWeb3 from "@/hooks/use-web3";
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const location = useLocation();
-  const { userAddress, handleConnectWallet, handleDisconnectWallet } = useWeb3();
+  const { userAddress, isConnecting, handleConnectWallet, handleDisconnectWallet } = useWeb3();
   const cutWallet = userAddress ? `${userAddress.slice(0, 6)}...${userAddress.slice(-4)}` : "";
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-md border-b border-border">
@@ -28,51 +28,46 @@ const Header = () => {
         <nav className="hidden md:flex items-center space-x-8">
           <Link
             to="/gaming"
-            className={`transition-smooth ${
-              location.pathname === "/gaming"
+            className={`transition-smooth ${location.pathname === "/gaming"
                 ? "text-gaming"
                 : "text-foreground hover:text-gaming"
-            }`}
+              }`}
           >
             Gaming
           </Link>
           <Link
             to="/defi"
-            className={`transition-smooth ${
-              location.pathname === "/defi"
+            className={`transition-smooth ${location.pathname === "/defi"
                 ? "text-defi"
                 : "text-foreground hover:text-defi"
-            }`}
+              }`}
           >
             DeFi
           </Link>
           <Link
             to="/nft-marketplace"
-            className={`transition-smooth ${
-              location.pathname === "/nft-marketplace"
+            className={`transition-smooth ${location.pathname === "/nft-marketplace"
                 ? "text-nft"
                 : "text-foreground hover:text-nft"
-            }`}
+              }`}
           >
             NFT Marketplace
           </Link>
           <Link
             to="/launchpad"
-            className={`transition-smooth ${
-              location.pathname === "/launchpad"
+            className={`transition-smooth ${location.pathname === "/launchpad"
                 ? "text-primary"
                 : "text-foreground hover:text-primary"
-            }`}
+              }`}
           >
             Launchpad
           </Link>
           <Link
             to="/governance"
-            className={`transition-smooth ${
-              location.pathname === "/governance"
+            className={`transition-smooth ${location.pathname === "/governance"
                 ? "text-accent"
                 : "text-foreground hover:text-accent"
-            }`}
+              }`}
           >
             Governance
           </Link>
@@ -80,9 +75,9 @@ const Header = () => {
 
         {/* Connect Wallet Button */}
         <div className="flex items-center space-x-4">
-          <Button variant="wallet" size="lg" className="hidden md:flex" onClick={userAddress ? handleDisconnectWallet : handleConnectWallet}>
+          <Button variant="wallet" size="lg" className="hidden md:flex" onClick={userAddress ? handleDisconnectWallet : handleConnectWallet} disabled={isConnecting}>
             <Wallet className="w-4 h-4" />
-            {userAddress ? `Disconnect Wallet (${cutWallet})` : "Connect Wallet"}
+            {userAddress ? `Disconnect Wallet (${cutWallet})` : isConnecting ? "Connecting..." : "Connect Wallet"}
           </Button>
 
           {/* Mobile Menu Button */}
@@ -103,62 +98,57 @@ const Header = () => {
           <nav className="container mx-auto px-4 py-4 space-y-4">
             <Link
               to="/gaming"
-              className={`block transition-smooth ${
-                location.pathname === "/gaming"
+              className={`block transition-smooth ${location.pathname === "/gaming"
                   ? "text-gaming"
                   : "text-foreground hover:text-gaming"
-              }`}
+                }`}
               onClick={() => setIsMenuOpen(false)}
             >
               Gaming
             </Link>
             <Link
               to="/defi"
-              className={`block transition-smooth ${
-                location.pathname === "/defi"
+              className={`block transition-smooth ${location.pathname === "/defi"
                   ? "text-defi"
                   : "text-foreground hover:text-defi"
-              }`}
+                }`}
               onClick={() => setIsMenuOpen(false)}
             >
               DeFi
             </Link>
             <Link
               to="/nft-marketplace"
-              className={`block transition-smooth ${
-                location.pathname === "/nft-marketplace"
+              className={`block transition-smooth ${location.pathname === "/nft-marketplace"
                   ? "text-nft"
                   : "text-foreground hover:text-nft"
-              }`}
+                }`}
               onClick={() => setIsMenuOpen(false)}
             >
               NFT Marketplace
             </Link>
             <Link
               to="/launchpad"
-              className={`block transition-smooth ${
-                location.pathname === "/launchpad"
+              className={`block transition-smooth ${location.pathname === "/launchpad"
                   ? "text-primary"
                   : "text-foreground hover:text-primary"
-              }`}
+                }`}
               onClick={() => setIsMenuOpen(false)}
             >
               Launchpad
             </Link>
             <Link
               to="/governance"
-              className={`block transition-smooth ${
-                location.pathname === "/governance"
+              className={`block transition-smooth ${location.pathname === "/governance"
                   ? "text-accent"
                   : "text-foreground hover:text-accent"
-              }`}
+                }`}
               onClick={() => setIsMenuOpen(false)}
             >
               Governance
             </Link>
-            <Button variant="wallet" size="lg" className="w-full mt-4" onClick={userAddress ? handleDisconnectWallet : handleConnectWallet}>
+            <Button variant="wallet" size="lg" className="w-full mt-4" onClick={userAddress ? handleDisconnectWallet : handleConnectWallet} disabled={isConnecting}>
               <Wallet className="w-4 h-4" />
-              {userAddress ? `Disconnect Wallet (${cutWallet})` : "Connect Wallet"}
+              {userAddress ? `Disconnect Wallet (${cutWallet})` : isConnecting ? "Connecting..." : "Connect Wallet"}
             </Button>
           </nav>
         </div>

@@ -1,4 +1,6 @@
 import { ethers } from "ethers";
+import { useState } from "react";
+import { toast } from "@/hooks/use-toast";
 
 // Multiples RPCs for BSC Testnet (fallbacks)
 const BSC_TESTNET_RPCS = [
@@ -33,7 +35,6 @@ const MAIN_NETWORK_CONFIG = {
 };
 
 const NETWORK_CONFIG = process.env.NODE_ENV === "production" ? MAIN_NETWORK_CONFIG : TEST_NETWORK_CONFIG;
-console.log("process.env.NODE_ENV",process.env.NODE_ENV)
 const USDT_ADDRESS = "0x55d398326f99059fF775485246999027B3197955"; // USDT in BSC Mainnet
 const USDT_TESTNET = "0x337610d27c682E347C9cD60BD4b3b107C9d34dDd"; // USDT in BSC Testnet
 const USDT_ABI = [
@@ -46,9 +47,19 @@ const USDT_ABI = [
 
 const useWeb3 = () => {
 
-    const userAddress = localStorage.getItem("userAddress");
-    const balanceBNB = localStorage.getItem("balanceBNB");
-    const balanceUSDT = localStorage.getItem("balanceUSDT");
+    const [userAddress, setUserAddress] = useState<string | null>(localStorage.getItem("userAddress"));
+    const [balanceBNB, setBalanceBNB] = useState<string | null>(localStorage.getItem("balanceBNB"));
+    const [balanceUSDT, setBalanceUSDT] = useState<string | null>(localStorage.getItem("balanceUSDT"));
+    const [isConnecting, setIsConnecting] = useState<boolean>(false);
+
+    const persistState = (address: string | null, bnb: string | null, usdt: string | null) => {
+        if (address) localStorage.setItem("userAddress", address); else localStorage.removeItem("userAddress");
+        if (bnb) localStorage.setItem("balanceBNB", bnb); else localStorage.removeItem("balanceBNB");
+        if (usdt) localStorage.setItem("balanceUSDT", usdt); else localStorage.removeItem("balanceUSDT");
+        setUserAddress(address);
+        setBalanceBNB(bnb);
+        setBalanceUSDT(usdt);
+    };
 
 
     const approveNetwork = async () => {
@@ -79,12 +90,12 @@ const useWeb3 = () => {
                         await window.ethereum.request({
                             method: "wallet_addEthereumChain",
                             params: [
-                            {
-                                chainId,
-                                ...networks[chainId],
-                                iconUrls: ["https://www.logo.wine/a/logo/Binance/Binance-Icon-Logo.wine.svg"],
-                                nativeCurrency: { name: "BNB", symbol: "BNB", decimals: 18 },
-                            },
+                                {
+                                    chainId,
+                                    ...networks[chainId],
+                                    iconUrls: ["https://www.logo.wine/a/logo/Binance/Binance-Icon-Logo.wine.svg"],
+                                    nativeCurrency: { name: "BNB", symbol: "BNB", decimals: 18 },
+                                },
                             ],
                         });
                         return resolve(true);
@@ -104,18 +115,18 @@ const useWeb3 = () => {
     const createRobustProvider = async () => {
         const isMainnet = process.env.NODE_ENV === "production";
         const rpcUrls = isMainnet ? BSC_MAINNET_RPCS : BSC_TESTNET_RPCS;
-        
+
         for (let i = 0; i < rpcUrls.length; i++) {
             try {
-            const provider = new ethers.JsonRpcProvider(rpcUrls[i]);
-            // Test the connection
-            await provider.getBlockNumber();
-            return provider;
+                const provider = new ethers.JsonRpcProvider(rpcUrls[i]);
+                // Test the connection
+                await provider.getBlockNumber();
+                return provider;
             } catch (error) {
-            console.warn(`❌ RPC ${i + 1}/${rpcUrls.length} failed:`, rpcUrls[i], error.message);
-            if (i === rpcUrls.length - 1) {
-                throw new Error("All RPC providers are failing. Try again later.");
-            }
+                console.warn(`❌ RPC ${i + 1}/${rpcUrls.length} failed:`, rpcUrls[i], error.message);
+                if (i === rpcUrls.length - 1) {
+                    throw new Error("All RPC providers are failing. Try again later.");
+                }
             }
         }
     }
@@ -123,10 +134,10 @@ const useWeb3 = () => {
     const getUSDTContract = async () => {
         const provider = await createRobustProvider();
         const network = await provider.getNetwork();
-        
+
         // Select USDT address according to the network (56 for Mainnet, 97 for Testnet)
         const usdtAddress = Number(network.chainId) === 56 ? USDT_ADDRESS : USDT_TESTNET;
-        
+
         return new ethers.Contract(usdtAddress, USDT_ABI, provider);
     }
 
@@ -136,7 +147,7 @@ const useWeb3 = () => {
             const usdt = await getUSDTContract();
             const balance = await usdt.balanceOf(userAddress);
             const decimals = await usdt.decimals();
-            
+
             return ethers.formatUnits(balance, decimals);
         } catch (error) {
             console.error("Error getting USDT balance:", error);
@@ -149,7 +160,7 @@ const useWeb3 = () => {
         try {
             const provider = await createRobustProvider();
             const balance = await provider.getBalance(userAddress);
-            
+
             return ethers.formatEther(balance);
         } catch (error) {
             console.error("Error getting BNB balance:", error);
@@ -159,48 +170,42 @@ const useWeb3 = () => {
 
     const handleConnectWallet = async () => {
         if (typeof window.ethereum === "undefined") {
-            alert("Please install MetaMask");
+            toast({ title: "MetaMask no encontrado", description: "Instala la extensión para continuar." });
             return;
         }
 
         try {
+            setIsConnecting(true);
             await approveNetwork();
             const provider = new ethers.BrowserProvider(window.ethereum);
             const accounts = await provider.send("eth_requestAccounts", []);
             const account = accounts[0];
             const balance = await getBNBBalance(account);
             const balanceUSDT = await getUSDTBalance(account);
-            alert(`Connected to MetaMask: ${account}. Balance BNB: ${balance}. Balance USDT: ${balanceUSDT}`);
-            // save to local storage
-            localStorage.setItem("userAddress", account);
-            localStorage.setItem("balanceBNB", balance);
-            localStorage.setItem("balanceUSDT", balanceUSDT);
+            persistState(account, balance, balanceUSDT);
+            toast({ title: "Wallet conectada", description: `${account.slice(0, 6)}...${account.slice(-4)} · BNB ${Number(balance).toFixed(4)} · USDT ${Number(balanceUSDT).toFixed(2)}` });
             setWalletListeners();
-            window.location.reload();
-        } catch (error) {
+        } catch (error: any) {
             console.error("Error connecting to MetaMask:", error);
             const errorMessage =
-            error.code === -32002
-                ? "Processing connection with the wallet, open Metamask."
-                : error.code === 4001
-                ? "Connection with Metamask rejected"
-                : error.message;
-            alert(
-                `Error MetaMask: \n${errorMessage}`
-            );
+                error.code === -32002
+                    ? "Processing connection with the wallet, open Metamask."
+                    : error.code === 4001
+                        ? "Connection with Metamask rejected"
+                        : error.message;
+            toast({ title: "Error de MetaMask", description: String(errorMessage) });
+        } finally {
+            setIsConnecting(false);
         }
     }
 
     const handleDisconnectWallet = async () => {
-        localStorage.removeItem("userAddress");
-        localStorage.removeItem("balanceBNB");
-        localStorage.removeItem("balanceUSDT");
-        alert("Disconnected from MetaMask");
-        window.location.reload();
+        persistState(null, null, null);
+        toast({ title: "Wallet desconectada" });
     }
 
     const setWalletListeners = async () => {
-        if (typeof window.ethereum === "undefined" || !userAddress) {
+        if (typeof window.ethereum === "undefined") {
             return;
         }
         // We force the network to be the correct one
@@ -209,24 +214,18 @@ const useWeb3 = () => {
         // Add the accountsChanged listener
         window.ethereum.on("accountsChanged", async (accounts: string[]) => {
             if (!accounts || accounts.length === 0) {
-            localStorage.removeItem("userAddress");
-            localStorage.removeItem("balanceBNB");
-            localStorage.removeItem("balanceUSDT");
-            alert("Disconnected from MetaMask");
-            window.location.reload();
+                persistState(null, null, null);
+                toast({ title: "Cuenta desconectada" });
             } else {
-            const newAccount = accounts[0];
-            try {
-                const newBalance = await getBNBBalance(newAccount);
-                const balanceUSDT = await getUSDTBalance(newAccount);
-                localStorage.setItem("userAddress", newAccount);
-                localStorage.setItem("balanceBNB", newBalance);
-                localStorage.setItem("balanceUSDT", balanceUSDT);
-                alert(`Connected to a new account in MetaMask: ${newAccount}`);
-                window.location.reload();
-            } catch (error) {
-                console.error("Error getting new balance:", error);
-            }
+                const newAccount = accounts[0];
+                try {
+                    const newBalance = await getBNBBalance(newAccount);
+                    const balanceUSDT = await getUSDTBalance(newAccount);
+                    persistState(newAccount, newBalance, balanceUSDT);
+                    toast({ title: "Cuenta cambiada", description: `${newAccount.slice(0, 6)}...${newAccount.slice(-4)}` });
+                } catch (error) {
+                    console.error("Error getting new balance:", error);
+                }
             }
         });
 
@@ -236,18 +235,29 @@ const useWeb3 = () => {
         });
 
         window.ethereum.on("chainChanged", async () => {
-            window.location.reload();
+            try {
+                const address = userAddress || localStorage.getItem("userAddress");
+                if (address) {
+                    const newBalance = await getBNBBalance(address);
+                    const newUSDT = await getUSDTBalance(address);
+                    persistState(address, newBalance, newUSDT);
+                }
+                toast({ title: "Red cambiada" });
+            } catch (e) {
+                console.error(e);
+            }
         });
     };
 
-  return {
-    userAddress,
-    balanceBNB,
-    balanceUSDT,
-    handleConnectWallet,
-    handleDisconnectWallet,
-    setWalletListeners
-  };
+    return {
+        userAddress,
+        balanceBNB,
+        balanceUSDT,
+        isConnecting,
+        handleConnectWallet,
+        handleDisconnectWallet,
+        setWalletListeners
+    };
 };
 
 export default useWeb3;
