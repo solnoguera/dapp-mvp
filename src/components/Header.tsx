@@ -3,12 +3,14 @@ import { Wallet, Menu, X } from "lucide-react";
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import logo from "@/assets/logo.png";
+import useWeb3 from "@/hooks/use-web3";
 
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const location = useLocation();
-
+  const { userAddress, handleConnectWallet, handleDisconnectWallet } = useWeb3();
+  const cutWallet = userAddress ? `${userAddress.slice(0, 6)}...${userAddress.slice(-4)}` : "";
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-md border-b border-border">
       <div className="container mx-auto px-4 h-16 flex items-center justify-between">
@@ -78,9 +80,9 @@ const Header = () => {
 
         {/* Connect Wallet Button */}
         <div className="flex items-center space-x-4">
-          <Button variant="wallet" size="lg" className="hidden md:flex">
+          <Button variant="wallet" size="lg" className="hidden md:flex" onClick={userAddress ? handleDisconnectWallet : handleConnectWallet}>
             <Wallet className="w-4 h-4" />
-            Connect Wallet
+            {userAddress ? `Disconnect Wallet (${cutWallet})` : "Connect Wallet"}
           </Button>
 
           {/* Mobile Menu Button */}
@@ -154,9 +156,9 @@ const Header = () => {
             >
               Governance
             </Link>
-            <Button variant="wallet" size="lg" className="w-full mt-4">
+            <Button variant="wallet" size="lg" className="w-full mt-4" onClick={userAddress ? handleDisconnectWallet : handleConnectWallet}>
               <Wallet className="w-4 h-4" />
-              Connect Wallet
+              {userAddress ? `Disconnect Wallet (${cutWallet})` : "Connect Wallet"}
             </Button>
           </nav>
         </div>
