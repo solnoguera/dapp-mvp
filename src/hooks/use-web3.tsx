@@ -179,7 +179,7 @@ const useWeb3 = () => {
             const account = accounts[0];
             const balance = await getBNBBalance(account);
             const balanceUSDT = await getUSDTBalance(account);
-            toast({ title: `Connected to MetaMask: ${account}. Balance BNB: ${balance}. Balance USDT: ${balanceUSDT}` });
+            toast({ title: `Connected to MetaMask: ${account}` });
             // save to local storage
             localStorage.setItem("userAddress", account);
             localStorage.setItem("balanceBNB", balance);
@@ -223,10 +223,7 @@ const useWeb3 = () => {
                 localStorage.removeItem("userAddress");
                 localStorage.removeItem("balanceBNB");
                 localStorage.removeItem("balanceUSDT");
-                toast({ title: "Disconnected from MetaMask" });
-                setTimeout(() => {
-                    window.location.reload();
-                }, 2000);
+                window.location.reload();
             } else {
                 const newAccount = accounts[0];
                 try {
@@ -235,10 +232,7 @@ const useWeb3 = () => {
                     localStorage.setItem("userAddress", newAccount);
                     localStorage.setItem("balanceBNB", newBalance);
                     localStorage.setItem("balanceUSDT", balanceUSDT);
-                    toast({ title: `Connected to a new account in MetaMask: ${newAccount}` });
-                    setTimeout(() => {
-                        window.location.reload();
-                    }, 2000);
+                    window.location.reload();
                 } catch (error) {
                     console.error("Error getting new balance:", error);
                 }
