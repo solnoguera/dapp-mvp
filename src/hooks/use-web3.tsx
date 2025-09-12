@@ -255,7 +255,7 @@ const useWeb3 = () => {
     return {
         isConnecting,
         userAddress,
-        shortWallet: userAddress ? `${userAddress.slice(0, 6)}...${userAddress.slice(-4)}` : "",
+        shortAddress: userAddress ? `${userAddress.slice(0, 6)}...${userAddress.slice(-4)}` : "",
         balanceBNB,
         balanceUSDT,
         handleConnectWallet,
