@@ -10,7 +10,15 @@ const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const location = useLocation();
 
-  const { userAddress, shortAddress, isConnecting, handleConnectWallet, handleDisconnectWallet } = useWeb3();
+  const {
+    userAddress,
+    shortAddress,
+    isConnecting,
+    handleConnectWallet,
+    handleDisconnectWallet,
+    balanceBNB,
+    balanceUSDT,
+  } = useWeb3();
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-md border-b border-border">
@@ -76,6 +84,16 @@ const Header = () => {
 
         {/* Connect Wallet Button */}
         <div className="flex items-center space-x-4">
+          {userAddress && (
+            <>
+              <span className="text-sm text-yellow-500">{Number(balanceBNB).toFixed(2)}
+                <span className="text-yellow-500 font-bold ml-1">BNB</span>
+              </span>
+              <span className="text-sm text-gray-300">{Number(balanceUSDT).toFixed(2)}
+                <span className="text-green-600 font-bold ml-1">USDT</span>
+              </span>
+            </>
+          )}
           <Button variant="wallet" size="lg" className="hidden md:flex" onClick={userAddress ? handleDisconnectWallet : handleConnectWallet} disabled={isConnecting}>
             <Wallet className="w-4 h-4" />
             {userAddress ? `Disconnect Wallet (${shortAddress})` : isConnecting ? "Connecting..." : "Connect Wallet"}
