@@ -45,11 +45,18 @@ const USDT_ABI = [
     "function transfer(address to, uint256 amount) external returns (bool)"
 ];
 
+const customState = {
+    CONNECTED: "CONNECTED",
+    DISCONNECTED: "DISCONNECTED",
+    CONNECTING: "CONNECTING",
+    DISCONNECTING: "DISCONNECTING",
+}
+
 const useWeb3 = () => {
-    const [isConnecting, setIsConnecting] = useState(false);
     const userAddress = localStorage.getItem("userAddress");
     const balanceBNB = localStorage.getItem("balanceBNB");
     const balanceUSDT = localStorage.getItem("balanceUSDT");
+    const [state, setState] = useState(userAddress ? customState.CONNECTED : customState.DISCONNECTED);
 
 
     const approveNetwork = async () => {
@@ -165,7 +172,7 @@ const useWeb3 = () => {
         }
 
         try {
-            setIsConnecting(true);
+            setState(customState.CONNECTING);
             await approveNetwork();
             const provider = new ethers.BrowserProvider(window.ethereum);
             const accounts = await provider.send("eth_requestAccounts", []);
@@ -177,10 +184,8 @@ const useWeb3 = () => {
             localStorage.setItem("userAddress", account);
             localStorage.setItem("balanceBNB", balance);
             localStorage.setItem("balanceUSDT", balanceUSDT);
+            setState(customState.CONNECTED);
             setWalletListeners();
-            setTimeout(() => {
-                window.location.reload();
-            }, 2000);
         } catch (error) {
             console.error("Error connecting to MetaMask:", error);
             const errorMessage =
@@ -192,19 +197,17 @@ const useWeb3 = () => {
             toast({
                 title: `Error MetaMask: \n${errorMessage}`
             });
-        } finally {
-            setIsConnecting(false);
+            handleDisconnectWallet();
+            setState(customState.DISCONNECTED);
         }
     }
 
     const handleDisconnectWallet = async () => {
+        setState(customState.DISCONNECTING);
         localStorage.removeItem("userAddress");
         localStorage.removeItem("balanceBNB");
         localStorage.removeItem("balanceUSDT");
-        toast({ title: "Disconnected from MetaMask" });
-        setTimeout(() => {
-            window.location.reload();
-        }, 2000);
+        setState(customState.DISCONNECTED);
     }
 
     const setWalletListeners = async () => {
@@ -253,7 +256,10 @@ const useWeb3 = () => {
     };
 
     return {
-        isConnecting,
+        isConnecting: state === customState.CONNECTING,
+        isConnected: state === customState.CONNECTED,
+        isDisconnecting: state === customState.DISCONNECTING,
+        isDisconnected: state === customState.DISCONNECTED,
         userAddress,
         shortAddress: userAddress ? `${userAddress.slice(0, 6)}...${userAddress.slice(-4)}` : "",
         balanceBNB,

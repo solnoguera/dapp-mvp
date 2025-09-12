@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import logo from "@/assets/logo.png";
 import useWeb3 from "@/hooks/use-web3";
+import { motion, AnimatePresence } from 'framer-motion';
 
 
 const Header = () => {
@@ -14,6 +15,7 @@ const Header = () => {
     userAddress,
     shortAddress,
     isConnecting,
+    isConnected,
     handleConnectWallet,
     handleDisconnectWallet,
     balanceBNB,
@@ -84,19 +86,31 @@ const Header = () => {
 
         {/* Connect Wallet Button */}
         <div className="flex items-center space-x-4">
-          {userAddress && (
-            <>
-              <span className="text-sm text-yellow-500">{Number(balanceBNB).toFixed(2)}
-                <span className="text-yellow-500 font-bold ml-1">BNB</span>
-              </span>
-              <span className="text-sm text-gray-300">{Number(balanceUSDT).toFixed(2)}
-                <span className="text-green-600 font-bold ml-1">USDT</span>
-              </span>
-            </>
-          )}
-          <Button variant="wallet" size="lg" className="hidden md:flex" onClick={userAddress ? handleDisconnectWallet : handleConnectWallet} disabled={isConnecting}>
+          <AnimatePresence>
+            {isConnected && userAddress && (
+              <motion.div
+                key="balances"
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: "auto", opacity: 1 }}
+                exit={{ height: 0, opacity: 0, transition: { duration: 0.5, ease: "easeInOut" } }}
+                transition={{ duration: 0.5, ease: "easeInOut" }}
+                className="flex items-center space-x-2"
+              >
+                <span className="text-sm text-yellow-500">
+                  {Number(balanceBNB).toFixed(2)}
+                  <span className="text-yellow-500 font-bold ml-1">BNB</span>
+                </span>
+                <span className="text-sm text-gray-300">
+                  {Number(balanceUSDT).toFixed(2)}
+                  <span className="text-green-600 font-bold ml-1">USDT</span>
+                </span>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          <Button variant="wallet" size="lg" className="hidden md:flex" onClick={userAddress && isConnected ? handleDisconnectWallet : handleConnectWallet} disabled={isConnecting}>
             <Wallet className="w-4 h-4" />
-            {userAddress ? `Disconnect Wallet (${shortAddress})` : isConnecting ? "Connecting..." : "Connect Wallet"}
+            {userAddress && isConnected ? `Disconnect Wallet (${shortAddress})` : isConnecting ? "Connecting..." : "Connect Wallet"}
           </Button>
 
           {/* Mobile Menu Button */}
@@ -165,9 +179,9 @@ const Header = () => {
             >
               Governance
             </Link>
-            <Button variant="wallet" size="lg" className="w-full mt-4" onClick={userAddress ? handleDisconnectWallet : handleConnectWallet} disabled={isConnecting}>
+            <Button variant="wallet" size="lg" className="w-full mt-4" onClick={userAddress && isConnected ? handleDisconnectWallet : handleConnectWallet} disabled={isConnecting}>
               <Wallet className="w-4 h-4" />
-              {userAddress ? `Disconnect Wallet (${shortAddress})` : isConnecting ? "Connecting..." : "Connect Wallet"}
+              {userAddress && isConnected ? `Disconnect Wallet (${shortAddress})` : isConnecting ? "Connecting..." : "Connect Wallet"}
             </Button>
           </nav>
         </div>
