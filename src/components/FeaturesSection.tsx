@@ -17,7 +17,9 @@ import {
   Shield,
   Globe,
 } from "lucide-react";
-import { Link, useLocation } from "react-router-dom";
+import { Link } from "react-router-dom";
+import Reveal from "@/components/motion/Reveal";
+import StaggerContainer from "@/components/motion/StaggerContainer";
 
 const features = [
   {
@@ -136,20 +138,24 @@ const FeaturesSection = () => {
       <div className="container mx-auto">
         {/* Header */}
         <div className="text-center mb-16">
-          <h2 className="text-4xl md:text-5xl font-bold mb-4">
-            Comprehensive{" "}
-            <span className="gradient-primary bg-clip-text text-transparent">
-              Web3 Platform
-            </span>
-          </h2>
-          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-            Everything you need for gaming, DeFi, and NFTs in one seamless
-            ecosystem
-          </p>
+          <Reveal direction="down">
+            <h2 className="text-4xl md:text-5xl font-bold mb-4">
+              Comprehensive{" "}
+              <span className="gradient-primary bg-clip-text text-transparent">
+                Web3 Platform
+              </span>
+            </h2>
+          </Reveal>
+          <Reveal direction="up" delay={0.05}>
+            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+              Everything you need for gaming, DeFi, and NFTs in one seamless
+              ecosystem
+            </p>
+          </Reveal>
         </div>
 
         {/* Main Features Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-20">
+        <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-20" delay={0.1}>
           {features.map((feature) => {
             const IconComponent = feature.icon;
             return (
@@ -189,10 +195,10 @@ const FeaturesSection = () => {
               </Link>
             );
           })}
-        </div>
+        </StaggerContainer>
 
         {/* Additional Features */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <StaggerContainer className="grid grid-cols-1 md:grid-cols-3 gap-8" delay={0.2}>
           {additionalFeatures.map((feature, index) => {
             const IconComponent = feature.icon;
             return (
@@ -205,7 +211,7 @@ const FeaturesSection = () => {
               </div>
             );
           })}
-        </div>
+        </StaggerContainer>
       </div>
     </section>
   );

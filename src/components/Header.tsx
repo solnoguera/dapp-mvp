@@ -108,10 +108,14 @@ const Header = () => {
             )}
           </AnimatePresence>
 
-          <Button variant="wallet" size="lg" className="hidden md:flex" onClick={userAddress && isConnected ? handleDisconnectWallet : handleConnectWallet} disabled={isConnecting}>
-            <Wallet className="w-4 h-4" />
-            {userAddress && isConnected ? `Disconnect Wallet (${shortAddress})` : isConnecting ? "Connecting..." : "Connect Wallet"}
-          </Button>
+          <motion.div layout transition={{ duration: 0.35, ease: "easeInOut" }} className="hidden md:flex">
+            <Button variant="wallet" size="lg" onClick={userAddress && isConnected ? handleDisconnectWallet : handleConnectWallet} disabled={isConnecting}>
+              <Wallet className="w-4 h-4" />
+              <motion.span layout>
+                {userAddress && isConnected ? `Disconnect Wallet (${shortAddress})` : isConnecting ? "Connecting..." : "Connect Wallet"}
+              </motion.span>
+            </Button>
+          </motion.div>
 
           {/* Mobile Menu Button */}
           <Button
@@ -179,10 +183,14 @@ const Header = () => {
             >
               Governance
             </Link>
-            <Button variant="wallet" size="lg" className="w-full mt-4" onClick={userAddress && isConnected ? handleDisconnectWallet : handleConnectWallet} disabled={isConnecting}>
-              <Wallet className="w-4 h-4" />
-              {userAddress && isConnected ? `Disconnect Wallet (${shortAddress})` : isConnecting ? "Connecting..." : "Connect Wallet"}
-            </Button>
+            <motion.div layout transition={{ duration: 0.35, ease: "easeInOut" }} className="w-full mt-4">
+              <Button variant="wallet" size="lg" className="w-full" onClick={userAddress && isConnected ? handleDisconnectWallet : handleConnectWallet} disabled={isConnecting}>
+                <Wallet className="w-4 h-4" />
+                <motion.span layout>
+                  {userAddress && isConnected ? `Disconnect Wallet (${shortAddress})` : isConnecting ? "Connecting..." : "Connect Wallet"}
+                </motion.span>
+              </Button>
+            </motion.div>
           </nav>
         </div>
       )}
