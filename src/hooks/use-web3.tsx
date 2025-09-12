@@ -2,6 +2,36 @@ import { ethers } from "ethers";
 import { useState } from "react";
 import { toast } from "@/hooks/use-toast";
 
+type HexChainId = "0x61" | "0x38";
+
+type NetworkConfig = {
+    chain_id: HexChainId;
+    error_msg: string;
+    rpcs: readonly string[];
+};
+
+type Address = string;
+
+interface Eip1193Provider {
+    request: (args: { method: string; params?: unknown[] | object }) => Promise<unknown>;
+    on: (event: string, listener: (...args: any[]) => void) => void;
+}
+
+interface Eip1193ProviderRpcError extends Error {
+    code: number;
+    data?: unknown;
+}
+
+function isEip1193Error(error: unknown): error is Eip1193ProviderRpcError {
+    return typeof error === "object" && error !== null && "code" in error;
+}
+
+declare global {
+    interface Window {
+        ethereum?: Eip1193Provider;
+    }
+}
+
 // Multiples RPCs for BSC Testnet (fallbacks)
 const BSC_TESTNET_RPCS = [
     "https://data-seed-prebsc-1-s1.binance.org:8545/",
@@ -11,7 +41,7 @@ const BSC_TESTNET_RPCS = [
     "https://data-seed-prebsc-1-s3.binance.org:8545/",
     "https://bsc-testnet.public.blastapi.io",
     "https://bsc-testnet-rpc.publicnode.com"
-];
+] as const;
 // Multiples RPCs for BSC Mainnet (fallbacks)
 const BSC_MAINNET_RPCS = [
     "https://bsc-dataseed.binance.org/",
@@ -20,49 +50,49 @@ const BSC_MAINNET_RPCS = [
     "https://bsc-dataseed2.defibit.io/",
     "https://bsc-dataseed3.defibit.io/",
     "https://bsc-dataseed4.defibit.io/"
-];
+] as const;
 
-const TEST_NETWORK_CONFIG = {
+const TEST_NETWORK_CONFIG: NetworkConfig = {
     chain_id: "0x61",
     error_msg: "Please select Binance Testnet",
     rpcs: BSC_TESTNET_RPCS
 };
 
-const MAIN_NETWORK_CONFIG = {
+const MAIN_NETWORK_CONFIG: NetworkConfig = {
     chain_id: "0x38",
     error_msg: "Please select Binance Mainnet",
     rpcs: BSC_MAINNET_RPCS
 };
 
-const NETWORK_CONFIG = process.env.NODE_ENV === "production" ? MAIN_NETWORK_CONFIG : TEST_NETWORK_CONFIG;
-const USDT_ADDRESS = "0x55d398326f99059fF775485246999027B3197955"; // USDT in BSC Mainnet
-const USDT_TESTNET = "0x337610d27c682E347C9cD60BD4b3b107C9d34dDd"; // USDT in BSC Testnet
+const NETWORK_CONFIG: NetworkConfig = import.meta.env.PROD ? MAIN_NETWORK_CONFIG : TEST_NETWORK_CONFIG;
+const USDT_ADDRESS: Address = "0x55d398326f99059fF775485246999027B3197955"; // USDT in BSC Mainnet
+const USDT_TESTNET: Address = "0x337610d27c682E347C9cD60BD4b3b107C9d34dDd"; // USDT in BSC Testnet
 const USDT_ABI = [
     "function balanceOf(address owner) external view returns (uint256)",
     "function approve(address spender, uint256 amount) external returns (bool)",
     "function allowance(address owner, address spender) external view returns (uint256)",
     "function decimals() external view returns (uint8)",
     "function transfer(address to, uint256 amount) external returns (bool)"
-];
+] as const;
 
-const customState = {
-    CONNECTED: "CONNECTED",
-    DISCONNECTED: "DISCONNECTED",
-    CONNECTING: "CONNECTING",
-    DISCONNECTING: "DISCONNECTING",
+enum ConnectionState {
+    CONNECTED = "CONNECTED",
+    DISCONNECTED = "DISCONNECTED",
+    CONNECTING = "CONNECTING",
+    DISCONNECTING = "DISCONNECTING",
 }
 
 const useWeb3 = () => {
     const userAddress = localStorage.getItem("userAddress");
     const balanceBNB = localStorage.getItem("balanceBNB");
     const balanceUSDT = localStorage.getItem("balanceUSDT");
-    const [state, setState] = useState(userAddress ? customState.CONNECTED : customState.DISCONNECTED);
+    const [state, setState] = useState<ConnectionState>(userAddress ? ConnectionState.CONNECTED : ConnectionState.DISCONNECTED);
 
 
-    const approveNetwork = async () => {
-        return new Promise(async (resolve) => {
-            const chainId = NETWORK_CONFIG.chain_id;
-            const networks = {
+    const approveNetwork = async (): Promise<boolean> => {
+        return new Promise<boolean>(async (resolve) => {
+            const chainId: HexChainId = NETWORK_CONFIG.chain_id;
+            const networks: Record<HexChainId, { chainName: string; rpcUrls: readonly string[]; blockExplorerUrls: readonly string[] }> = {
                 "0x61": {
                     chainName: "Binance Test Network",
                     rpcUrls: ["https://data-seed-prebsc-1-s1.binance.org:8545/"],
@@ -73,18 +103,21 @@ const useWeb3 = () => {
                     rpcUrls: ["https://bsc-dataseed.binance.org/"],
                     blockExplorerUrls: ["https://bscscan.com/"],
                 },
-            };
+            } as const;
+
+            const ethereum = window.ethereum;
+            if (!ethereum) return resolve(false);
 
             try {
-                await window.ethereum.request({
+                await ethereum.request({
                     method: "wallet_switchEthereumChain",
                     params: [{ chainId }],
                 });
                 return resolve(true);
-            } catch (error) {
-                if (error.code === 4902 && networks[chainId]) {
+            } catch (error: unknown) {
+                if (isEip1193Error(error) && error.code === 4902 && networks[chainId]) {
                     try {
-                        await window.ethereum.request({
+                        await ethereum.request({
                             method: "wallet_addEthereumChain",
                             params: [
                                 {
@@ -109,8 +142,8 @@ const useWeb3 = () => {
     // Uses multiple BSC RPCs for greater reliability
     // IMPORTANT: Only for READ operations (balances, contract info, etc.)
     // For TRANSACTIONS always use MetaMask provider with signer
-    const createRobustProvider = async () => {
-        const isMainnet = process.env.NODE_ENV === "production";
+    const createRobustProvider = async (): Promise<ethers.JsonRpcProvider> => {
+        const isMainnet = import.meta.env.PROD;
         const rpcUrls = isMainnet ? BSC_MAINNET_RPCS : BSC_TESTNET_RPCS;
 
         for (let i = 0; i < rpcUrls.length; i++) {
@@ -120,7 +153,8 @@ const useWeb3 = () => {
                 await provider.getBlockNumber();
                 return provider;
             } catch (error) {
-                console.warn(`❌ RPC ${i + 1}/${rpcUrls.length} failed:`, rpcUrls[i], error.message);
+                const message = (error as Error)?.message ?? String(error);
+                console.warn(`❌ RPC ${i + 1}/${rpcUrls.length} failed:`, rpcUrls[i], message);
                 if (i === rpcUrls.length - 1) {
                     throw new Error("All RPC providers are failing. Try again later.");
                 }
@@ -128,7 +162,7 @@ const useWeb3 = () => {
         }
     }
 
-    const getUSDTContract = async () => {
+    const getUSDTContract = async (): Promise<ethers.Contract> => {
         const provider = await createRobustProvider();
         const network = await provider.getNetwork();
 
@@ -139,40 +173,40 @@ const useWeb3 = () => {
     }
 
     // Function to get USDT balance of the user
-    const getUSDTBalance = async (userAddress: string) => {
+    const getUSDTBalance = async (userAddress: Address): Promise<string> => {
         try {
             const usdt = await getUSDTContract();
             const balance = await usdt.balanceOf(userAddress);
             const decimals = await usdt.decimals();
 
             return ethers.formatUnits(balance, decimals);
-        } catch (error) {
+        } catch (error: unknown) {
             console.error("Error getting USDT balance:", error);
             throw error;
         }
     }
 
     // Function to get BNB balance of the user
-    const getBNBBalance = async (userAddress: string) => {
+    const getBNBBalance = async (userAddress: Address): Promise<string> => {
         try {
             const provider = await createRobustProvider();
             const balance = await provider.getBalance(userAddress);
 
             return ethers.formatEther(balance);
-        } catch (error) {
+        } catch (error: unknown) {
             console.error("Error getting BNB balance:", error);
             throw error;
         }
     }
 
-    const handleConnectWallet = async () => {
+    const handleConnectWallet = async (): Promise<void> => {
         if (typeof window.ethereum === "undefined") {
             toast({ title: "Please install MetaMask" });
             return;
         }
 
         try {
-            setState(customState.CONNECTING);
+            setState(ConnectionState.CONNECTING);
             await approveNetwork();
             const provider = new ethers.BrowserProvider(window.ethereum);
             const accounts = await provider.send("eth_requestAccounts", []);
@@ -184,33 +218,36 @@ const useWeb3 = () => {
             localStorage.setItem("userAddress", account);
             localStorage.setItem("balanceBNB", balance);
             localStorage.setItem("balanceUSDT", balanceUSDT);
-            setState(customState.CONNECTED);
+            setState(ConnectionState.CONNECTED);
             setWalletListeners();
-        } catch (error) {
+        } catch (error: unknown) {
             console.error("Error connecting to MetaMask:", error);
+            const err = error as Partial<Eip1193ProviderRpcError> | Error;
+            const code = (err as Partial<Eip1193ProviderRpcError>)?.code;
+            const message = (err as Error)?.message ?? "Unknown error";
             const errorMessage =
-                error.code === -32002
+                code === -32002
                     ? "Processing connection with the wallet, open Metamask."
-                    : error.code === 4001
+                    : code === 4001
                         ? "Connection with Metamask rejected"
-                        : error.message;
+                        : message;
             toast({
                 title: `Error MetaMask: \n${errorMessage}`
             });
             handleDisconnectWallet();
-            setState(customState.DISCONNECTED);
+            setState(ConnectionState.DISCONNECTED);
         }
     }
 
-    const handleDisconnectWallet = async () => {
-        setState(customState.DISCONNECTING);
+    const handleDisconnectWallet = async (): Promise<void> => {
+        setState(ConnectionState.DISCONNECTING);
         localStorage.removeItem("userAddress");
         localStorage.removeItem("balanceBNB");
         localStorage.removeItem("balanceUSDT");
-        setState(customState.DISCONNECTED);
+        setState(ConnectionState.DISCONNECTED);
     }
 
-    const setWalletListeners = async () => {
+    const setWalletListeners = async (): Promise<void> => {
         if (typeof window.ethereum === "undefined" || !userAddress) {
             return;
         }
@@ -233,14 +270,14 @@ const useWeb3 = () => {
                     localStorage.setItem("balanceBNB", newBalance);
                     localStorage.setItem("balanceUSDT", balanceUSDT);
                     window.location.reload();
-                } catch (error) {
+                } catch (error: unknown) {
                     console.error("Error getting new balance:", error);
                 }
             }
         });
 
         // Add error handler for the event
-        window.ethereum.on("error", (error) => {
+        window.ethereum.on("error", (error: unknown) => {
             console.error("MetaMask error:", error);
         });
 
@@ -249,11 +286,25 @@ const useWeb3 = () => {
         });
     };
 
-    return {
-        isConnecting: state === customState.CONNECTING,
-        isConnected: state === customState.CONNECTED,
-        isDisconnecting: state === customState.DISCONNECTING,
-        isDisconnected: state === customState.DISCONNECTED,
+    type UseWeb3Return = {
+        isConnecting: boolean;
+        isConnected: boolean;
+        isDisconnecting: boolean;
+        isDisconnected: boolean;
+        userAddress: string | null;
+        shortAddress: string;
+        balanceBNB: string | null;
+        balanceUSDT: string | null;
+        handleConnectWallet: () => Promise<void>;
+        handleDisconnectWallet: () => Promise<void>;
+        setWalletListeners: () => Promise<void>;
+    };
+
+    const api: UseWeb3Return = {
+        isConnecting: state === ConnectionState.CONNECTING,
+        isConnected: state === ConnectionState.CONNECTED,
+        isDisconnecting: state === ConnectionState.DISCONNECTING,
+        isDisconnected: state === ConnectionState.DISCONNECTED,
         userAddress,
         shortAddress: userAddress ? `${userAddress.slice(0, 6)}...${userAddress.slice(-4)}` : "",
         balanceBNB,
@@ -262,6 +313,8 @@ const useWeb3 = () => {
         handleDisconnectWallet,
         setWalletListeners
     };
+
+    return api;
 };
 
 export default useWeb3;
