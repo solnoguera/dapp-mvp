@@ -2,14 +2,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { 
-  Play, 
-  Trophy, 
-  Coins, 
-  Users, 
-  Star,
-  Gamepad2,
-  Sword,
+import Reveal from "@/components/motion/Reveal";
+import StaggerContainer from "@/components/motion/StaggerContainer";
+import {
+  Play,
+  Trophy,
+  Coins,
   Shield,
   Zap
 } from "lucide-react";
@@ -62,15 +60,19 @@ const Gaming = () => {
         <section className="py-20 px-4 animated-bg">
           <div className="container mx-auto text-center">
             <div className="max-w-3xl mx-auto">
-              <h1 className="text-5xl md:text-6xl font-bold mb-6">
-                <span className="gradient-gaming bg-clip-text text-transparent">
-                  Gaming Hub
-                </span>
-              </h1>
-              <p className="text-xl text-muted-foreground mb-8">
-                Play to earn, own your assets, and compete in the ultimate blockchain gaming ecosystem
-              </p>
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <Reveal direction="down">
+                <h1 className="text-5xl md:text-6xl font-bold mb-6">
+                  <span className="gradient-gaming bg-clip-text text-transparent">
+                    Gaming Hub
+                  </span>
+                </h1>
+              </Reveal>
+              <Reveal direction="up" delay={0.05}>
+                <p className="text-xl text-muted-foreground mb-8">
+                  Play to earn, own your assets, and compete in the ultimate blockchain gaming ecosystem
+                </p>
+              </Reveal>
+              <StaggerContainer className="flex flex-col sm:flex-row gap-4 justify-center" delay={0.1}>
                 <Button variant="gaming" size="xl">
                   <Play className="w-5 h-5" />
                   Start Playing
@@ -79,7 +81,7 @@ const Gaming = () => {
                   <Trophy className="w-5 h-5" />
                   Leaderboards
                 </Button>
-              </div>
+              </StaggerContainer>
             </div>
           </div>
         </section>
@@ -88,7 +90,7 @@ const Gaming = () => {
         <section className="py-16 px-4">
           <div className="container mx-auto">
             <h2 className="text-3xl font-bold text-center mb-12">Featured Games</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6" delay={0.15}>
               {gamingData.map((game) => (
                 <Card key={game.id} className="gradient-card border-border/50 hover:shadow-gaming transition-smooth">
                   <CardHeader>
@@ -113,8 +115,8 @@ const Gaming = () => {
                         </span>
                       </div>
                     </div>
-                    <Button 
-                      variant={game.status === "Live" ? "gaming" : "secondary"} 
+                    <Button
+                      variant={game.status === "Live" ? "gaming" : "secondary"}
                       className="w-full mt-4"
                       disabled={game.status !== "Live"}
                     >
@@ -123,7 +125,7 @@ const Gaming = () => {
                   </CardContent>
                 </Card>
               ))}
-            </div>
+            </StaggerContainer>
           </div>
         </section>
 
@@ -131,7 +133,7 @@ const Gaming = () => {
         <section className="py-16 px-4 bg-secondary/20">
           <div className="container mx-auto">
             <h2 className="text-3xl font-bold text-center mb-12">Gaming Features</h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <StaggerContainer className="grid grid-cols-1 md:grid-cols-3 gap-8" delay={0.2}>
               <div className="text-center">
                 <div className="w-16 h-16 gradient-gaming rounded-full flex items-center justify-center mx-auto mb-4">
                   <Coins className="w-8 h-8 text-white" />
@@ -159,7 +161,7 @@ const Gaming = () => {
                   Use your assets across multiple games in our ecosystem
                 </p>
               </div>
-            </div>
+            </StaggerContainer>
           </div>
         </section>
       </main>

@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -11,29 +12,38 @@ import NFTMarketplace from "./pages/NFTMarketplace";
 import Launchpad from "./pages/Launchpad";
 import Governance from "./pages/Governance";
 import NotFound from "./pages/NotFound";
+import useWeb3 from "./hooks/use-web3";
 
 const queryClient = new QueryClient();
 
-const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Background />
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Index />} />
-          <Route path="/gaming" element={<Gaming />} />
-          <Route path="/defi" element={<DeFi />} />
-          <Route path="/nft-marketplace" element={<NFTMarketplace />} />
-          <Route path="/launchpad" element={<Launchpad />} />
-          <Route path="/governance" element={<Governance />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </BrowserRouter>
-    </TooltipProvider>
-  </QueryClientProvider>
-);
+const App = () => {
+  const { setWalletListeners } = useWeb3();
+
+  useEffect(() => {
+    setWalletListeners();
+  }, []);
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <Background />
+        <Toaster />
+        <Sonner />
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" element={<Index />} />
+            <Route path="/gaming" element={<Gaming />} />
+            <Route path="/defi" element={<DeFi />} />
+            <Route path="/nft-marketplace" element={<NFTMarketplace />} />
+            <Route path="/launchpad" element={<Launchpad />} />
+            <Route path="/governance" element={<Governance />} />
+            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </BrowserRouter>
+      </TooltipProvider>
+    </QueryClientProvider>
+  );
+}
 
 export default App;

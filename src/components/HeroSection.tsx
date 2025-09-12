@@ -1,7 +1,9 @@
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Play, TrendingUp, Gamepad2 } from "lucide-react";
+import { ArrowRight, Play, TrendingUp } from "lucide-react";
 import heroBackground from "@/assets/hero-bg.jpg";
-import { Link, useLocation } from "react-router-dom";
+import { Link } from "react-router-dom";
+import Reveal from "@/components/motion/Reveal";
+import StaggerContainer from "@/components/motion/StaggerContainer";
 
 const HeroSection = () => {
   return (
@@ -19,25 +21,29 @@ const HeroSection = () => {
       {/* Content */}
       <div className="relative z-10 container mx-auto px-4 text-center">
         <div className="max-w-4xl mx-auto">
-          <h1 className="text-5xl md:text-7xl font-bold mb-6 leading-tight">
-            The Future of{" "}
-            <span className="gradient-gaming bg-clip-text text-transparent">
-              Gaming
-            </span>{" "}
-            &{" "}
-            <span className="gradient-defi bg-clip-text text-transparent">
-              DeFi
-            </span>
-          </h1>
+          <Reveal direction="up">
+            <h1 className="text-5xl md:text-7xl font-bold mb-6 leading-tight">
+              The Future of{" "}
+              <span className="gradient-gaming bg-clip-text text-transparent">
+                Gaming
+              </span>{" "}
+              &{" "}
+              <span className="gradient-defi bg-clip-text text-transparent">
+                DeFi
+              </span>
+            </h1>
+          </Reveal>
 
-          <p className="text-xl md:text-2xl text-muted-foreground mb-8 max-w-2xl mx-auto">
-            Experience seamless on-chain gaming, decentralized finance, and NFT
-            trading all in one revolutionary platform powered by multiple
-            blockchains.
-          </p>
+          <Reveal direction="up" delay={0.05}>
+            <p className="text-xl md:text-2xl text-muted-foreground mb-8 max-w-2xl mx-auto">
+              Experience seamless on-chain gaming, decentralized finance, and NFT
+              trading all in one revolutionary platform powered by multiple
+              blockchains.
+            </p>
+          </Reveal>
 
           {/* Action Buttons */}
-          <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
+          <StaggerContainer className="flex flex-col sm:flex-row gap-4 justify-center mb-12" delay={0.1}>
             <Link to="/gaming">
               <Button variant="hero" size="xl" className="text-lg">
                 <Play className="w-5 h-5" />
@@ -51,10 +57,10 @@ const HeroSection = () => {
                 Explore DeFi
               </Button>
             </Link>
-          </div>
+          </StaggerContainer>
 
           {/* Stats */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 max-w-3xl mx-auto">
+          <StaggerContainer className="grid grid-cols-2 md:grid-cols-4 gap-8 max-w-3xl mx-auto" delay={0.2}>
             <div className="text-center">
               <div className="text-3xl md:text-4xl font-bold gradient-primary bg-clip-text text-transparent">
                 $2.5M+
@@ -79,7 +85,7 @@ const HeroSection = () => {
               </div>
               <div className="text-muted-foreground">Blockchains</div>
             </div>
-          </div>
+          </StaggerContainer>
         </div>
       </div>
 

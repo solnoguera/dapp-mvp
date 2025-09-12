@@ -2,15 +2,13 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { 
-  Vote, 
-  Users, 
-  FileText, 
-  TrendingUp,
+import Reveal from "@/components/motion/Reveal";
+import StaggerContainer from "@/components/motion/StaggerContainer";
+import {
+  Vote,
+  FileText,
   CheckCircle,
-  Clock,
   MessageSquare,
-  Shield
 } from "lucide-react";
 
 const proposals = [
@@ -20,7 +18,7 @@ const proposals = [
     description: "Proposal to increase the daily gaming rewards pool from 1M to 1.5M APOM tokens",
     status: "Active",
     votesFor: "12.5M",
-    votesAgainst: "2.1M", 
+    votesAgainst: "2.1M",
     timeLeft: "3 days",
     quorum: "15M",
     type: "Treasury"
@@ -54,7 +52,7 @@ const proposals = [
     status: "Active",
     votesFor: "8.9M",
     votesAgainst: "1.2M",
-    timeLeft: "5 days", 
+    timeLeft: "5 days",
     quorum: "12M",
     type: "Community"
   }
@@ -69,15 +67,19 @@ const Governance = () => {
         <section className="py-20 px-4 animated-bg">
           <div className="container mx-auto text-center">
             <div className="max-w-3xl mx-auto">
-              <h1 className="text-5xl md:text-6xl font-bold mb-6">
-                <span className="gradient-accent bg-clip-text text-transparent">
-                  DAO Governance
-                </span>
-              </h1>
-              <p className="text-xl text-muted-foreground mb-8">
-                Shape the future of APOM Solutions through decentralized governance and community voting
-              </p>
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <Reveal direction="down">
+                <h1 className="text-5xl md:text-6xl font-bold mb-6">
+                  <span className="gradient-accent bg-clip-text text-green-600">
+                    DAO Governance
+                  </span>
+                </h1>
+              </Reveal>
+              <Reveal direction="up" delay={0.05}>
+                <p className="text-xl text-muted-foreground mb-8">
+                  Shape the future of APOM Solutions through decentralized governance and community voting
+                </p>
+              </Reveal>
+              <StaggerContainer className="flex flex-col sm:flex-row gap-4 justify-center" delay={0.1}>
                 <Button variant="hero" size="xl">
                   <Vote className="w-5 h-5" />
                   Vote Now
@@ -86,7 +88,7 @@ const Governance = () => {
                   <FileText className="w-5 h-5" />
                   Create Proposal
                 </Button>
-              </div>
+              </StaggerContainer>
             </div>
           </div>
         </section>
@@ -94,7 +96,7 @@ const Governance = () => {
         {/* Governance Stats */}
         <section className="py-16 px-4">
           <div className="container mx-auto">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-16">
+            <StaggerContainer className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-16" delay={0.15}>
               <Card className="gradient-card text-center">
                 <CardHeader>
                   <CardTitle className="text-2xl gradient-accent bg-clip-text text-transparent">
@@ -127,88 +129,89 @@ const Governance = () => {
                   <CardDescription>Participation Rate</CardDescription>
                 </CardHeader>
               </Card>
-            </div>
+            </StaggerContainer>
 
             {/* Active Proposals */}
             <h2 className="text-3xl font-bold text-center mb-12">Active Proposals</h2>
             <div className="space-y-6">
               {proposals.map((proposal) => (
-                <Card key={proposal.id} className="gradient-card border-border/50 hover:shadow-primary transition-smooth">
-                  <CardHeader>
-                    <div className="flex items-start justify-between">
-                      <div className="flex-1">
-                        <div className="flex items-center space-x-2 mb-2">
-                          <CardTitle className="text-xl">{proposal.title}</CardTitle>
-                          <span className={`px-2 py-1 rounded-full text-xs ${
-                            proposal.status === 'Active' ? 'bg-accent/20 text-accent' :
-                            proposal.status === 'Pending' ? 'bg-primary/20 text-primary' :
-                            'bg-muted/20 text-muted-foreground'
-                          }`}>
-                            {proposal.status}
-                          </span>
-                          <span className="px-2 py-1 rounded-full text-xs bg-secondary/50 text-secondary-foreground">
-                            {proposal.type}
-                          </span>
-                        </div>
-                        <CardDescription className="text-muted-foreground">
-                          {proposal.description}
-                        </CardDescription>
-                      </div>
-                    </div>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-4">
-                      {/* Voting Progress */}
-                      <div className="space-y-2">
-                        <div className="flex justify-between text-sm">
-                          <span>For: {proposal.votesFor} APOM</span>
-                          <span>Against: {proposal.votesAgainst} APOM</span>
-                        </div>
-                        <div className="w-full bg-secondary/50 rounded-full h-2">
-                          {proposal.status !== 'Pending' && (
-                            <>
-                              <div 
-                                className="bg-accent h-2 rounded-l-full" 
-                                style={{ 
-                                  width: `${(parseFloat(proposal.votesFor.replace('M', '')) / 
-                                    (parseFloat(proposal.votesFor.replace('M', '')) + parseFloat(proposal.votesAgainst.replace('M', '')))) * 100}%` 
-                                }}
-                              />
-                              <div 
-                                className="bg-destructive h-2 rounded-r-full -mt-2 ml-auto" 
-                                style={{ 
-                                  width: `${(parseFloat(proposal.votesAgainst.replace('M', '')) / 
-                                    (parseFloat(proposal.votesFor.replace('M', '')) + parseFloat(proposal.votesAgainst.replace('M', '')))) * 100}%` 
-                                }}
-                              />
-                            </>
-                          )}
-                        </div>
-                        <div className="flex justify-between text-sm text-muted-foreground">
-                          <span>Quorum: {proposal.quorum} APOM</span>
-                          <span>Time left: {proposal.timeLeft}</span>
+                <Reveal key={proposal.id} direction="right">
+                  <Card className="gradient-card border-border/50 hover:shadow-primary transition-smooth">
+                    <CardHeader>
+                      <div className="flex items-start justify-between">
+                        <div className="flex-1">
+                          <div className="flex items-center space-x-2 mb-2">
+                            <CardTitle className="text-xl">{proposal.title}</CardTitle>
+                            <span className={`px-2 py-1 rounded-full text-xs ${proposal.status === 'Active' ? 'bg-accent/20 text-accent' :
+                              proposal.status === 'Pending' ? 'bg-primary/20 text-primary' :
+                                'bg-muted/20 text-muted-foreground'
+                              }`}>
+                              {proposal.status}
+                            </span>
+                            <span className="px-2 py-1 rounded-full text-xs bg-secondary/50 text-secondary-foreground">
+                              {proposal.type}
+                            </span>
+                          </div>
+                          <CardDescription className="text-muted-foreground">
+                            {proposal.description}
+                          </CardDescription>
                         </div>
                       </div>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="space-y-4">
+                        {/* Voting Progress */}
+                        <div className="space-y-2">
+                          <div className="flex justify-between text-sm">
+                            <span>For: {proposal.votesFor} APOM</span>
+                            <span>Against: {proposal.votesAgainst} APOM</span>
+                          </div>
+                          <div className="w-full bg-secondary/50 rounded-full h-2">
+                            {proposal.status !== 'Pending' && (
+                              <>
+                                <div
+                                  className="bg-accent h-2 rounded-l-full"
+                                  style={{
+                                    width: `${(parseFloat(proposal.votesFor.replace('M', '')) /
+                                      (parseFloat(proposal.votesFor.replace('M', '')) + parseFloat(proposal.votesAgainst.replace('M', '')))) * 100}%`
+                                  }}
+                                />
+                                <div
+                                  className="bg-destructive h-2 rounded-r-full -mt-2 ml-auto"
+                                  style={{
+                                    width: `${(parseFloat(proposal.votesAgainst.replace('M', '')) /
+                                      (parseFloat(proposal.votesFor.replace('M', '')) + parseFloat(proposal.votesAgainst.replace('M', '')))) * 100}%`
+                                  }}
+                                />
+                              </>
+                            )}
+                          </div>
+                          <div className="flex justify-between text-sm text-muted-foreground">
+                            <span>Quorum: {proposal.quorum} APOM</span>
+                            <span>Time left: {proposal.timeLeft}</span>
+                          </div>
+                        </div>
 
-                      {/* Action Buttons */}
-                      <div className="flex gap-2">
-                        <Button 
-                          variant={proposal.status === 'Active' ? 'hero' : 'secondary'} 
-                          className="flex-1"
-                          disabled={proposal.status !== 'Active'}
-                        >
-                          <Vote className="w-4 h-4" />
-                          {proposal.status === 'Active' ? 'Vote' : 
-                           proposal.status === 'Pending' ? 'Not Started' : 'Ended'}
-                        </Button>
-                        <Button variant="outline" className="flex-1">
-                          <MessageSquare className="w-4 h-4" />
-                          Discuss
-                        </Button>
+                        {/* Action Buttons */}
+                        <div className="flex gap-2">
+                          <Button
+                            variant={proposal.status === 'Active' ? 'hero' : 'secondary'}
+                            className="flex-1"
+                            disabled={proposal.status !== 'Active'}
+                          >
+                            <Vote className="w-4 h-4" />
+                            {proposal.status === 'Active' ? 'Vote' :
+                              proposal.status === 'Pending' ? 'Not Started' : 'Ended'}
+                          </Button>
+                          <Button variant="outline" className="flex-1">
+                            <MessageSquare className="w-4 h-4" />
+                            Discuss
+                          </Button>
+                        </div>
                       </div>
-                    </div>
-                  </CardContent>
-                </Card>
+                    </CardContent>
+                  </Card>
+                </Reveal>
               ))}
             </div>
           </div>

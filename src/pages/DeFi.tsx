@@ -2,14 +2,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { 
-  TrendingUp, 
-  ArrowUpDown, 
-  Droplets, 
+import Reveal from "@/components/motion/Reveal";
+import StaggerContainer from "@/components/motion/StaggerContainer";
+import {
+  ArrowUpDown,
+  Droplets,
   PiggyBank,
-  BarChart3,
-  Coins,
-  Wallet,
   Target
 } from "lucide-react";
 
@@ -22,7 +20,7 @@ const defiPools = [
     type: "Gaming Pool"
   },
   {
-    pair: "USDC/APOM", 
+    pair: "USDC/APOM",
     tvl: "$1.8M",
     apy: "89.5%",
     volume24h: "$312K",
@@ -30,7 +28,7 @@ const defiPools = [
   },
   {
     pair: "BTC/ETH",
-    tvl: "$5.2M", 
+    tvl: "$5.2M",
     apy: "32.1%",
     volume24h: "$1.2M",
     type: "Blue Chip"
@@ -39,7 +37,7 @@ const defiPools = [
     pair: "GAME/APOM",
     tvl: "$890K",
     apy: "234.7%",
-    volume24h: "$156K", 
+    volume24h: "$156K",
     type: "New Launch"
   }
 ];
@@ -53,15 +51,19 @@ const DeFi = () => {
         <section className="py-20 px-4 animated-bg">
           <div className="container mx-auto text-center">
             <div className="max-w-3xl mx-auto">
-              <h1 className="text-5xl md:text-6xl font-bold mb-6">
-                <span className="gradient-defi bg-clip-text text-transparent">
-                  DeFi Exchange
-                </span>
-              </h1>
-              <p className="text-xl text-muted-foreground mb-8">
-                Trade, stake, and earn with advanced DeFi protocols designed for the gaming ecosystem
-              </p>
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <Reveal direction="down">
+                <h1 className="text-5xl md:text-6xl font-bold mb-6">
+                  <span className="gradient-defi bg-clip-text text-transparent">
+                    DeFi Exchange
+                  </span>
+                </h1>
+              </Reveal>
+              <Reveal direction="up" delay={0.05}>
+                <p className="text-xl text-muted-foreground mb-8">
+                  Trade, stake, and earn with advanced DeFi protocols designed for the gaming ecosystem
+                </p>
+              </Reveal>
+              <StaggerContainer className="flex flex-col sm:flex-row gap-4 justify-center" delay={0.1}>
                 <Button variant="defi" size="xl">
                   <ArrowUpDown className="w-5 h-5" />
                   Start Trading
@@ -70,7 +72,7 @@ const DeFi = () => {
                   <Droplets className="w-5 h-5" />
                   Add Liquidity
                 </Button>
-              </div>
+              </StaggerContainer>
             </div>
           </div>
         </section>
@@ -78,7 +80,7 @@ const DeFi = () => {
         {/* DeFi Stats */}
         <section className="py-16 px-4">
           <div className="container mx-auto">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-16">
+            <StaggerContainer className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-16" delay={0.15}>
               <Card className="gradient-card text-center">
                 <CardHeader>
                   <CardTitle className="text-2xl gradient-defi bg-clip-text text-transparent">
@@ -111,11 +113,11 @@ const DeFi = () => {
                   <CardDescription>Active Users</CardDescription>
                 </CardHeader>
               </Card>
-            </div>
+            </StaggerContainer>
 
             {/* Liquidity Pools */}
             <h2 className="text-3xl font-bold text-center mb-12">Top Liquidity Pools</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 gap-6" delay={0.2}>
               {defiPools.map((pool, index) => (
                 <Card key={index} className="gradient-card border-border/50 hover:shadow-defi transition-smooth">
                   <CardHeader>
@@ -151,7 +153,7 @@ const DeFi = () => {
                   </CardContent>
                 </Card>
               ))}
-            </div>
+            </StaggerContainer>
           </div>
         </section>
 
@@ -159,7 +161,7 @@ const DeFi = () => {
         <section className="py-16 px-4 bg-secondary/20">
           <div className="container mx-auto">
             <h2 className="text-3xl font-bold text-center mb-12">DeFi Features</h2>
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+            <StaggerContainer className="grid grid-cols-1 md:grid-cols-4 gap-8" delay={0.25}>
               <div className="text-center">
                 <div className="w-16 h-16 gradient-defi rounded-full flex items-center justify-center mx-auto mb-4">
                   <ArrowUpDown className="w-8 h-8 text-white" />
@@ -196,7 +198,7 @@ const DeFi = () => {
                   Stake tokens for passive income generation
                 </p>
               </div>
-            </div>
+            </StaggerContainer>
           </div>
         </section>
       </main>
